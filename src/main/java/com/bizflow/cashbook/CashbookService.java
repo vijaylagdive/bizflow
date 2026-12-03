@@ -59,7 +59,7 @@ public class CashbookService {
 				predicates.add(cb.equal(root.get("transactionType"), type));
 			}
 			if (!party.isEmpty()) {
-				predicates.add(cb.equal(cb.lower(root.get("fromTo")), party.toLowerCase()));
+				predicates.add(cb.like(cb.lower(root.get("fromTo")), likeContains(party), '\\'));
 			}
 			if (fromDate != null) {
 				predicates.add(cb.greaterThanOrEqualTo(root.get("entryDate"), fromDate));
@@ -179,6 +179,11 @@ public class CashbookService {
 
 	private static String normalize(String value) {
 		return value == null ? "" : value.trim().toLowerCase();
+	}
+
+	private static String likeContains(String value) {
+		String escaped = value.toLowerCase().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+		return "%" + escaped + "%";
 	}
 
 }

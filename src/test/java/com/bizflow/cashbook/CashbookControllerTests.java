@@ -216,6 +216,11 @@ class CashbookControllerTests {
 				.andExpect(jsonPath("$.content", hasSize(1)))
 				.andExpect(jsonPath("$.content[0].fromTo").value("Ravi Stores"));
 
+		mockMvc.perform(get("/cashbooks").param("fromTo", "ravi"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content", hasSize(1)))
+				.andExpect(jsonPath("$.content[0].fromTo").value("Ravi Stores"));
+
 		mockMvc.perform(get("/cashbooks").param("fromDate", "2026-10-26").param("toDate", "2026-10-27"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content", hasSize(2)))
