@@ -39,6 +39,9 @@ public class SalesOrderItem {
 	@Column(nullable = false, precision = 14, scale = 2)
 	private BigDecimal rate = BigDecimal.ZERO;
 
+	@Column(name = "rate_excluding_gst", nullable = false, precision = 14, scale = 2)
+	private BigDecimal rateExcludingGst = BigDecimal.ZERO;
+
 	@Column(nullable = false, precision = 14, scale = 2)
 	private BigDecimal discount = BigDecimal.ZERO;
 
@@ -94,6 +97,14 @@ public class SalesOrderItem {
 
 	public void setRate(BigDecimal rate) {
 		this.rate = rate;
+	}
+
+	public BigDecimal getRateExcludingGst() {
+		return rateExcludingGst;
+	}
+
+	public void setRateExcludingGst(BigDecimal rateExcludingGst) {
+		this.rateExcludingGst = rateExcludingGst;
 	}
 
 	public BigDecimal getDiscount() {

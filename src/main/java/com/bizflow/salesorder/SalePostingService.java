@@ -1,6 +1,7 @@
 package com.bizflow.salesorder;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,7 +36,7 @@ public class SalePostingService {
 	public void applySale(SalesOrder order) {
 		upsertSaleLedger(order);
 		for (SalesOrderItem item : order.getItems()) {
-			inventoryStockService.removeStock(item.getProductId(), item.getQty(), item.getUnit(), item.getTotalAmount());
+			inventoryStockService.removeStock(item.getProductId(), item.getQty(), item.getUnit(), stockValue(item));
 		}
 	}
 
@@ -44,7 +45,7 @@ public class SalePostingService {
 	}
 
 	public void removeStock(SalesOrderItem item) {
-		inventoryStockService.removeStock(item.getProductId(), item.getQty(), item.getUnit(), item.getTotalAmount());
+		inventoryStockService.removeStock(item.getProductId(), item.getQty(), item.getUnit(), stockValue(item));
 	}
 
 	public void reverseSale(Long salesOrderId, Long customerId, List<ItemSnapshot> items) {
@@ -87,7 +88,7 @@ public class SalePostingService {
 			return snapshots;
 		}
 		for (SalesOrderItem item : items) {
-			snapshots.add(new ItemSnapshot(item.getProductId(), item.getQty(), item.getUnit(), item.getTotalAmount()));
+			snapshots.add(new ItemSnapshot(item.getProductId(), item.getQty(), item.getUnit(), stockValue(item)));
 		}
 		return snapshots;
 	}
@@ -131,6 +132,15 @@ public class SalePostingService {
 			return order.getInvoiceNumber();
 		}
 		return order.getId() == null ? null : String.valueOf(order.getId());
+	}
+
+	private static BigDecimal stockValue(SalesOrderItem item) {
+		BigDecimal rate = item.getRateExcludingGst() != null && item.getRateExcludingGst().signum() > 0
+				? item.getRateExcludingGst()
+				: nullSafe(item.getRate());
+		BigDecimal discount = nullSafe(item.getDiscount());
+		BigDecimal qty = item.getQty() != null ? item.getQty() : BigDecimal.ZERO;
+		return rate.subtract(discount).multiply(qty).setScale(2, RoundingMode.HALF_UP);
 	}
 
 	private static BigDecimal nullSafe(BigDecimal value) {

@@ -1,6 +1,7 @@
 package com.bizflow.purchaseorder;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -85,7 +86,7 @@ public class PurchasePostingService {
 			return snapshots;
 		}
 		for (PurchaseOrderItem item : items) {
-			snapshots.add(new ItemSnapshot(item.getProductId(), item.getQty(), item.getUnit(), item.getTotalAmount()));
+			snapshots.add(new ItemSnapshot(item.getProductId(), item.getQty(), item.getUnit(), stockValue(item)));
 		}
 		return snapshots;
 	}
@@ -104,7 +105,7 @@ public class PurchasePostingService {
 	}
 
 	private void adjustStock(PurchaseOrderItem item, boolean add) {
-		adjustStock(new ItemSnapshot(item.getProductId(), item.getQty(), item.getUnit(), item.getTotalAmount()), add);
+		adjustStock(new ItemSnapshot(item.getProductId(), item.getQty(), item.getUnit(), stockValue(item)), add);
 	}
 
 	private void adjustStock(ItemSnapshot item, boolean add) {
@@ -134,6 +135,15 @@ public class PurchasePostingService {
 			return vendorName;
 		}
 		return vendorRepository.findById(vendorId).map(Vendor::getName).orElse("Vendor " + vendorId);
+	}
+
+	private static BigDecimal stockValue(PurchaseOrderItem item) {
+		BigDecimal rate = item.getRateExcludingGst() != null && item.getRateExcludingGst().signum() > 0
+				? item.getRateExcludingGst()
+				: nullSafe(item.getRate());
+		BigDecimal discount = nullSafe(item.getDiscount());
+		BigDecimal qty = item.getQty() != null ? item.getQty() : BigDecimal.ZERO;
+		return rate.subtract(discount).multiply(qty).setScale(2, RoundingMode.HALF_UP);
 	}
 
 	private static BigDecimal nullSafe(BigDecimal value) {

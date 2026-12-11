@@ -19,6 +19,8 @@ public class PurchaseOrderItemRequest {
 	@NotNull
 	private BigDecimal rate;
 
+	private BigDecimal rateExcludingGst;
+
 	private BigDecimal discount;
 
 	private BigDecimal totalAmount;
@@ -55,6 +57,14 @@ public class PurchaseOrderItemRequest {
 
 	public void setRate(BigDecimal rate) {
 		this.rate = rate;
+	}
+
+	public BigDecimal getRateExcludingGst() {
+		return rateExcludingGst;
+	}
+
+	public void setRateExcludingGst(BigDecimal rateExcludingGst) {
+		this.rateExcludingGst = rateExcludingGst;
 	}
 
 	public BigDecimal getDiscount() {

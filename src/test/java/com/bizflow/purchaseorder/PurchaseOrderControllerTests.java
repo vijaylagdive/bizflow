@@ -95,7 +95,7 @@ class PurchaseOrderControllerTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$", hasSize(1)))
 				.andExpect(jsonPath("$[0].currentStock").value(10.000))
-				.andExpect(jsonPath("$[0].stockValue").value(2400.50))
+				.andExpect(jsonPath("$[0].stockValue").value(1119.10))
 				.andExpect(jsonPath("$[0].unit").value("pcs"));
 
 		String updateBody = """
@@ -147,7 +147,7 @@ class PurchaseOrderControllerTests {
 		mockMvc.perform(get("/inventory/product/202"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].currentStock").value(2.000))
-				.andExpect(jsonPath("$[0].stockValue").value(75.00));
+				.andExpect(jsonPath("$[0].stockValue").value(66.20));
 
 		mockMvc.perform(delete(location))
 				.andExpect(status().isNoContent());

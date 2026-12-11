@@ -152,18 +152,25 @@ public class PurchaseOrderController {
 		item.setProductId(request.getProductId());
 		item.setQty(request.getQty());
 		item.setUnit(request.getUnit());
-		item.setRate(request.getRate());
+		BigDecimal inclusiveRate = request.getRate() != null ? request.getRate() : BigDecimal.ZERO;
+		BigDecimal gstPercent = zeroIfNull(request.getGstPercent());
+		item.setRate(inclusiveRate);
+		item.setRateExcludingGst(rateExcludingGst(inclusiveRate, gstPercent));
 		item.setDiscount(zeroIfNull(request.getDiscount()));
-		item.setGstPercent(zeroIfNull(request.getGstPercent()));
+		item.setGstPercent(gstPercent);
 		if (request.getTotalAmount() != null) {
 			item.setTotalAmount(request.getTotalAmount());
 		}
 		else {
 			BigDecimal qty = request.getQty() != null ? request.getQty() : BigDecimal.ZERO;
-			BigDecimal rate = request.getRate() != null ? request.getRate() : BigDecimal.ZERO;
-			item.setTotalAmount(qty.multiply(rate).subtract(item.getDiscount()).setScale(2, RoundingMode.HALF_UP));
+			item.setTotalAmount(qty.multiply(inclusiveRate).subtract(item.getDiscount()).setScale(2, RoundingMode.HALF_UP));
 		}
 		return item;
+	}
+
+	private static BigDecimal rateExcludingGst(BigDecimal inclusiveRate, BigDecimal gstPercent) {
+		BigDecimal divisor = BigDecimal.ONE.add(gstPercent.divide(new BigDecimal("100"), 6, RoundingMode.HALF_UP));
+		return inclusiveRate.divide(divisor, 2, RoundingMode.HALF_UP);
 	}
 
 	private static BigDecimal zeroIfNull(BigDecimal value) {
