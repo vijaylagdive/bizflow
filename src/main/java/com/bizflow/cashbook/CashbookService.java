@@ -72,6 +72,14 @@ public class CashbookService {
 		return PageResponse.from(cashbookRepository.findAll(spec, pageable));
 	}
 
+	@Transactional(readOnly = true)
+	public CashbookBalance availableCash() {
+		BigDecimal balance = cashbookRepository.findFirstByOrderByEntryDateDescIdDesc()
+				.map(CashbookEntry::getBalance)
+				.orElse(BigDecimal.ZERO);
+		return new CashbookBalance(balance != null ? balance : BigDecimal.ZERO);
+	}
+
 	public CashbookEntry get(Long id) {
 		return cashbookRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Cashbook entry not found"));

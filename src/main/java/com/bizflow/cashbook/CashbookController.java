@@ -38,6 +38,11 @@ public class CashbookController {
 		return cashbookService.list(accountId, transactionType, fromTo, fromDate, toDate, pageable);
 	}
 
+	@GetMapping("/balance")
+	public CashbookBalance balance() {
+		return cashbookService.availableCash();
+	}
+
 	@GetMapping("/{id}")
 	public CashbookEntry get(@PathVariable Long id) {
 		return cashbookService.get(id);
