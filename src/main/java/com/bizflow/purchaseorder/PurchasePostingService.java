@@ -20,6 +20,7 @@ public class PurchasePostingService {
 
 	private static final String TYPE_PURCHASE = "purchase";
 	private static final String TYPE_PAYMENT = "payment";
+	private static final String TYPE_RECEIPT = "receipt";
 
 	private final VendorLedgerRepository vendorLedgerRepository;
 	private final InventoryStockService inventoryStockService;
@@ -75,9 +76,28 @@ public class PurchasePostingService {
 		return vendorLedgerRepository.findById(saved.getId()).orElse(saved);
 	}
 
-	public void reverseCashbookPayment(Long cashbookId, Long vendorId) {
-		vendorLedgerRepository.findByCashbookId(cashbookId).ifPresent(vendorLedgerRepository::delete);
+	public VendorLedger recordReceipt(java.time.LocalDate date, Long vendorId, String vendorName, BigDecimal credit,
+			Long cashbookId) {
+		VendorLedger entry = cashbookId == null ? new VendorLedger()
+				: vendorLedgerRepository.findByCashbookId(cashbookId).orElseGet(VendorLedger::new);
+		entry.setEntryDate(date);
+		entry.setEntryType(TYPE_RECEIPT);
+		entry.setVendorId(vendorId);
+		entry.setVendorName(resolveVendorName(vendorId, vendorName));
+		entry.setDebit(BigDecimal.ZERO);
+		entry.setCredit(credit);
+		entry.setCashbookId(cashbookId);
+		VendorLedger saved = vendorLedgerRepository.save(entry);
 		recalculateVendorBalance(vendorId);
+		return vendorLedgerRepository.findById(saved.getId()).orElse(saved);
+	}
+
+	public void reverseCashbookPayment(Long cashbookId, Long vendorId) {
+		vendorLedgerRepository.findByCashbookId(cashbookId).ifPresent(entry -> {
+			Long resolvedId = entry.getVendorId() != null ? entry.getVendorId() : vendorId;
+			vendorLedgerRepository.delete(entry);
+			recalculateVendorBalance(resolvedId);
+		});
 	}
 
 	public static List<ItemSnapshot> snapshot(List<PurchaseOrderItem> items) {

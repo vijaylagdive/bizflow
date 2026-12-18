@@ -29,6 +29,9 @@ public class CashbookRequest {
 
 	private Long partyId;
 
+	@Size(max = 20)
+	private String partySource;
+
 	@NotNull
 	@Positive
 	private BigDecimal amount;
@@ -74,6 +77,14 @@ public class CashbookRequest {
 
 	public void setPartyId(Long partyId) {
 		this.partyId = partyId;
+	}
+
+	public String getPartySource() {
+		return partySource;
+	}
+
+	public void setPartySource(String partySource) {
+		this.partySource = partySource;
 	}
 
 	public BigDecimal getAmount() {

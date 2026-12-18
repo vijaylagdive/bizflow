@@ -21,6 +21,7 @@ public class SalePostingService {
 
 	private static final String TYPE_SALE = "Sale";
 	private static final String TYPE_RECEIPT = "receipt";
+	private static final String TYPE_PAYMENT = "payment";
 
 	private final CustomerLedgerRepository customerLedgerRepository;
 	private final InventoryStockService inventoryStockService;
@@ -77,9 +78,28 @@ public class SalePostingService {
 		return customerLedgerRepository.findById(saved.getId()).orElse(saved);
 	}
 
-	public void reverseCashbookReceipt(Long cashbookId, Long customerId) {
-		customerLedgerRepository.findByCashbookId(cashbookId).ifPresent(customerLedgerRepository::delete);
+	public CustomerLedger recordPayment(java.time.LocalDate date, Long customerId, String customerName, BigDecimal debit,
+			Long cashbookId) {
+		CustomerLedger entry = cashbookId == null ? new CustomerLedger()
+				: customerLedgerRepository.findByCashbookId(cashbookId).orElseGet(CustomerLedger::new);
+		entry.setEntryDate(date);
+		entry.setEntryType(TYPE_PAYMENT);
+		entry.setCustomerId(customerId);
+		entry.setCustomerName(resolveCustomerName(customerId, customerName));
+		entry.setDebit(debit);
+		entry.setCredit(BigDecimal.ZERO);
+		entry.setCashbookId(cashbookId);
+		CustomerLedger saved = customerLedgerRepository.save(entry);
 		recalculateCustomerBalance(customerId);
+		return customerLedgerRepository.findById(saved.getId()).orElse(saved);
+	}
+
+	public void reverseCashbookReceipt(Long cashbookId, Long customerId) {
+		customerLedgerRepository.findByCashbookId(cashbookId).ifPresent(entry -> {
+			Long resolvedId = entry.getCustomerId() != null ? entry.getCustomerId() : customerId;
+			customerLedgerRepository.delete(entry);
+			recalculateCustomerBalance(resolvedId);
+		});
 	}
 
 	public static List<ItemSnapshot> snapshot(List<SalesOrderItem> items) {

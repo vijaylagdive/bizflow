@@ -39,6 +39,9 @@ public class CashbookEntry {
 	@Column(name = "party_id")
 	private Long partyId;
 
+	@Column(name = "party_source", length = 20)
+	private String partySource;
+
 	@Column(nullable = false, precision = 14, scale = 2)
 	private BigDecimal amount;
 
@@ -98,6 +101,14 @@ public class CashbookEntry {
 
 	public void setPartyId(Long partyId) {
 		this.partyId = partyId;
+	}
+
+	public String getPartySource() {
+		return partySource;
+	}
+
+	public void setPartySource(String partySource) {
+		this.partySource = partySource;
 	}
 
 	public BigDecimal getAmount() {
